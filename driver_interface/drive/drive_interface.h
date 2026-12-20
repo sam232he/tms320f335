@@ -9,7 +9,7 @@
  * Pin mux is in gpio_interface. Complementary PWM and deadband stay
  * in pwm_interface (20 kHz up-down, 1 us). This layer maps motors
  * and DRV reset/status pins. drive_init() is called from system_init.
- * drive_enable() is only used by motor_test.
+ * drive_enable() is used by motor_test and application_motor_control.
  *
  * Schematic (drive.md) / SLES242G:
  *   DRIVE_1  OUT_A/OUT_B  PWM_A/B  GPIO10/11  PWM_6  RESET_AB GPIO26
@@ -36,8 +36,8 @@
 #define DRIVE_2                     1U      /* OUT_C/D, PWM_5, RESET_CD N/C */
 
 void drive_init(void);
-uint16_t drive_enable(uint16_t motor);              /* 1 = RESET released */
-uint16_t drive_disable(uint16_t motor);             /* 1 = RESET asserted */
+uint16_t drive_enable(void);              /* 1 = RESET released */
+void drive_disable(void);             /* 1 = RESET asserted */
 void drive_set_duty(uint16_t motor, uint16_t duty); /* 0..100 -> pwm_set_duty */
 uint16_t drive_fault(void);                       /* 1 = FAULT pin low */
 uint16_t drive_otw(void);                         /* 1 = OTW pin low */

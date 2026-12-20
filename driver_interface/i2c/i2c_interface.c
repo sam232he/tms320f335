@@ -40,31 +40,31 @@ static uint16_t i2c_rx_n;
 
 static uint16_t i2c_mod_ok(i2c_module_t mod)
 {
-    return ((uint16_t)mod < I2C_COUNT) ? 1U : 0U;
+    return (((uint16_t)mod < I2C_COUNT) ? 1U : 0U);
 }
 
 static uint16_t i2c_msg_ok(const i2c_msg_t *msg)
 {
     if (msg == 0)
     {
-        return 0U;
+        return (0U);
     }
     if ((msg->dir != I2C_TX) && (msg->dir != I2C_RX))
     {
-        return 0U;
+        return (0U);
     }
     if ((msg->n == 0U) || (msg->n > I2C_MAX_BYTES))
     {
-        return 0U;
+        return (0U);
     }
-    return 1U;
+    return (1U);
 }
 
 static uint16_t i2c_cmd_push(const i2c_msg_t *msg)
 {
     if (i2c_cmd_n >= I2C_QUEUE_LEN)
     {
-        return 0U;
+        return (0U);
     }
     i2c_cmd_buf[i2c_cmd_head] = *msg;
     i2c_cmd_head++;
@@ -73,14 +73,14 @@ static uint16_t i2c_cmd_push(const i2c_msg_t *msg)
         i2c_cmd_head = 0U;
     }
     i2c_cmd_n++;
-    return 1U;
+    return (1U);
 }
 
 static uint16_t i2c_cmd_pop(i2c_msg_t *msg)
 {
     if (i2c_cmd_n == 0U)
     {
-        return 0U;
+        return (0U);
     }
     *msg = i2c_cmd_buf[i2c_cmd_tail];
     i2c_cmd_tail++;
@@ -89,14 +89,14 @@ static uint16_t i2c_cmd_pop(i2c_msg_t *msg)
         i2c_cmd_tail = 0U;
     }
     i2c_cmd_n--;
-    return 1U;
+    return (1U);
 }
 
 static uint16_t i2c_rx_push(const i2c_msg_t *msg)
 {
     if (i2c_rx_n >= I2C_QUEUE_LEN)
     {
-        return 0U;
+        return (0U);
     }
     i2c_rx_buf[i2c_rx_head] = *msg;
     i2c_rx_head++;
@@ -105,14 +105,14 @@ static uint16_t i2c_rx_push(const i2c_msg_t *msg)
         i2c_rx_head = 0U;
     }
     i2c_rx_n++;
-    return 1U;
+    return (1U);
 }
 
 static uint16_t i2c_rx_pop(i2c_msg_t *msg)
 {
     if (i2c_rx_n == 0U)
     {
-        return 0U;
+        return (0U);
     }
     *msg = i2c_rx_buf[i2c_rx_tail];
     i2c_rx_tail++;
@@ -121,56 +121,56 @@ static uint16_t i2c_rx_pop(i2c_msg_t *msg)
         i2c_rx_tail = 0U;
     }
     i2c_rx_n--;
-    return 1U;
+    return (1U);
 }
 
 uint16_t i2c_tx(i2c_module_t mod, const i2c_msg_t *msg)
 {
     if ((i2c_mod_ok(mod) == 0U) || (i2c_msg_ok(msg) == 0U))
     {
-        return 0U;
+        return (0U);
     }
-    return i2c_cmd_push(msg);
+    return (i2c_cmd_push(msg));
 }
 
 uint16_t i2c_rx(i2c_module_t mod, i2c_msg_t *msg)
 {
     if ((msg == 0) || (i2c_mod_ok(mod) == 0U))
     {
-        return 0U;
+        return (0U);
     }
-    return i2c_rx_pop(msg);
+    return (i2c_rx_pop(msg));
 }
 
 uint16_t i2c_idle(void)
 {
-    return (i2c_xfer_st == (uint16_t)I2C_XFER_IDLE) ? 1U : 0U;
+    return ((i2c_xfer_st == (uint16_t)I2C_XFER_IDLE) ? 1U : 0U);
 }
 
 uint16_t i2c_pending(void)
 {
     if (i2c_xfer_st != (uint16_t)I2C_XFER_IDLE)
     {
-        return 1U;
+        return (1U);
     }
     if (i2c_cmd_n != 0U)
     {
-        return 1U;
+        return (1U);
     }
-    return 0U;
+    return (0U);
 }
 
 static uint16_t i2c_hw_ready(uint16_t check_bb)
 {
     if (I2caRegs.I2CMDR.bit.STP == 1U)
     {
-        return 0U;
+        return (0U);
     }
     if ((check_bb != 0U) && (I2caRegs.I2CSTR.bit.BB == 1U))
     {
-        return 0U;
+        return (0U);
     }
-    return 1U;
+    return (1U);
 }
 
 static void i2c_fifo_reset(void)
@@ -188,7 +188,7 @@ static uint16_t i2c_hw_start_write(void)
 
     if (i2c_hw_ready(1U) == 0U)
     {
-        return 0U;
+        return (0U);
     }
 
     i2c_fifo_reset();
@@ -201,14 +201,14 @@ static uint16_t i2c_hw_start_write(void)
         I2caRegs.I2CDXR = i2c_held.data[i] & 0xFFU;
     }
     I2caRegs.I2CMDR.all = I2C_MDR_WRITE_STOP;
-    return 1U;
+    return (1U);
 }
 
 static uint16_t i2c_hw_start_addr(void)
 {
     if (i2c_hw_ready(1U) == 0U)
     {
-        return 0U;
+        return (0U);
     }
 
     i2c_fifo_reset();
@@ -217,20 +217,20 @@ static uint16_t i2c_hw_start_addr(void)
     I2caRegs.I2CDXR = (i2c_held.mem_addr >> 8) & 0xFFU;
     I2caRegs.I2CDXR = i2c_held.mem_addr & 0xFFU;
     I2caRegs.I2CMDR.all = I2C_MDR_ADDR_NOSTOP;
-    return 1U;
+    return (1U);
 }
 
 static uint16_t i2c_hw_start_read(void)
 {
     if (i2c_hw_ready(0U) == 0U)
     {
-        return 0U;
+        return (0U);
     }
 
     I2caRegs.I2CSAR = i2c_held.slave;
     I2caRegs.I2CCNT = i2c_held.n;
     I2caRegs.I2CMDR.all = I2C_MDR_READ_STOP;
-    return 1U;
+    return (1U);
 }
 
 static void i2c_fail_or_retry(void)

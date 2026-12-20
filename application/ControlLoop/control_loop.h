@@ -3,7 +3,15 @@
 
 #include <stdint.h>
 
-/* Application-facing interface for the generated position and velocity loops. */
+/* Application-facing interface for the generated control-loop modes. */
+
+typedef enum
+{
+    CONTROL_LOOP_POSITION = 0U,
+    CONTROL_LOOP_VELOCITY = 1U,
+    CONTROL_LOOP_OPEN_LOOP = 2U,
+    CONTROL_LOOP_VELOCITY_ENCODER = 3U
+} control_loop_mode_t;
 
 typedef struct
 {
@@ -39,22 +47,23 @@ typedef struct
     double bk;
     double rate_kob;
     double rate_tsettle_s;
+    double velocity_encoder_rate_tau_s;
+    double velocity_encoder_rate_delay_s; /* Maximum: 255 * dt_s. */
+    double velocity_encoder_gyro_sign_y;  /* Set from the verified axis convention. */
+    double velocity_encoder_gyro_sign_z;  /* Set from the verified axis convention. */
     double position_kob;
     double position_tsettle_s;
     double min_jeq;
     double min_abs_cos_epsilon;
+    control_loop_mode_t command_mode;
+    double command_inner;
+    double command_outer;
 } control_loop_parameters_t;
 
 typedef struct
 {
-    uint16_t pwm_duty[2];     /* converted H-bridge duty: 0 .. 100 % */
+    float pwm_duty[2];     /* converted H-bridge duty: 0 .. 100 % */
 } control_loop_output_t;
-
-typedef enum
-{
-    CONTROL_LOOP_POSITION = 0U,
-    CONTROL_LOOP_VELOCITY = 1U
-} control_loop_mode_t;
 
 void control_loop_initialize(void);
 void control_loop_terminate(void);
@@ -79,5 +88,14 @@ void control_loop_velocity_step(const control_loop_observation_t *observation,
                                 const control_loop_parameters_t *parameters,
                                 uint16_t reset,
                                 double actuator[2]);
+void control_loop_open_loop_step(const control_loop_observation_t *observation,
+                                 const control_loop_parameters_t *parameters,
+                                 uint16_t reset,
+                                 double actuator[2]);
+void control_loop_velocity_encoder_step(
+    const control_loop_observation_t *observation,
+    const control_loop_parameters_t *parameters,
+    uint16_t reset,
+    double actuator[2]);
 
 #endif

@@ -327,17 +327,17 @@ uint16_t gpio_read(uint16_t pin)
 {
     if (pin <= 31U)
     {
-        return (uint16_t)((GpioDataRegs.GPADAT.all >> pin) & 1UL);
+        return ((uint16_t)((GpioDataRegs.GPADAT.all >> pin) & 1UL));
     }
     if (pin <= 63U)
     {
-        return (uint16_t)((GpioDataRegs.GPBDAT.all >> (pin - 32U)) & 1UL);
+        return ((uint16_t)((GpioDataRegs.GPBDAT.all >> (pin - 32U)) & 1UL));
     }
     if (pin <= 87U)
     {
-        return (uint16_t)((GpioDataRegs.GPCDAT.all >> (pin - 64U)) & 1UL);
+        return ((uint16_t)((GpioDataRegs.GPCDAT.all >> (pin - 64U)) & 1UL));
     }
-    return 0U;
+    return (0U);
 }
 
 void gpio_init(void)

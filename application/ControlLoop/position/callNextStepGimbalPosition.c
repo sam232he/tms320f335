@@ -134,10 +134,10 @@ void callNextStepGimbalPosition(const struct0_T *ObservationStruct,
     if (Jeq < Obj.Init.MinJeq) {
       Jeq = Obj.Init.MinJeq;
     }
-    Obj.b0Prev[0] = Obj.Init.InnerMotorKt * Obj.Init.Vdc /
-                    (100.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
-    Obj.b0Prev[1] = Obj.Init.OuterMotorKt * Obj.Init.Vdc /
-                    (100.0 * Obj.Init.OuterMotorR) * e / Jeq;
+    Obj.b0Prev[0] = 0.05* Obj.Init.InnerMotorKt * Obj.Init.Vdc /
+                    (1.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
+    Obj.b0Prev[1] = 0.05* Obj.Init.OuterMotorKt * Obj.Init.Vdc /
+                    (1.0 * Obj.Init.OuterMotorR) / Jeq;
   } else if (ResetFlag) {
     Obj.Init = *InitStruct;
     Obj.z1[0] = InitStruct->AverageEncInner * 3.1415926535897931 / 180.0;
@@ -156,10 +156,10 @@ void callNextStepGimbalPosition(const struct0_T *ObservationStruct,
     if (Jeq < Obj.Init.MinJeq) {
       Jeq = Obj.Init.MinJeq;
     }
-    Obj.b0Prev[0] = Obj.Init.InnerMotorKt * Obj.Init.Vdc /
-                    (100.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
-    Obj.b0Prev[1] = Obj.Init.OuterMotorKt * Obj.Init.Vdc /
-                    (100.0 * Obj.Init.OuterMotorR) * e / Jeq;
+    Obj.b0Prev[0] =0.05* Obj.Init.InnerMotorKt * Obj.Init.Vdc /
+                    (1.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
+    Obj.b0Prev[1] =0.05* Obj.Init.OuterMotorKt * Obj.Init.Vdc /
+                    (1.0 * Obj.Init.OuterMotorR) / Jeq;
     Obj.GlobalOut.ActuationOut[0] = 0.0;
     Obj.GlobalOut.ActuationOut[1] = 0.0;
   } else {
@@ -171,10 +171,10 @@ void callNextStepGimbalPosition(const struct0_T *ObservationStruct,
     if (Jeq < Obj.Init.MinJeq) {
       Jeq = Obj.Init.MinJeq;
     }
-    b0_idx_0 = Obj.Init.InnerMotorKt * Obj.Init.Vdc /
-               (100.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
-    b0_idx_1 = Obj.Init.OuterMotorKt * Obj.Init.Vdc /
-               (100.0 * Obj.Init.OuterMotorR) * e / Jeq;
+    b0_idx_0 =0.05* Obj.Init.InnerMotorKt * Obj.Init.Vdc /
+               (1.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
+    b0_idx_1 =0.05* Obj.Init.OuterMotorKt * Obj.Init.Vdc /
+               (1.0 * Obj.Init.OuterMotorR) / Jeq;
     wc = 6.0 / Obj.Init.Position.Tsettle;
     z = exp(-(Obj.Init.Position.kob * wc) * Obj.Init.dT);
     c = rt_powd_snf(z, 3.0);

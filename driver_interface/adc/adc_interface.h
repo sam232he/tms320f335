@@ -25,7 +25,7 @@
  *   DSP_ADCINB0 / pin 46 / ADCINB0 = IOUT_2  (current sensor 2 net)
  *       direct ADC pin voltage only; no populated divider
  *
- * ACS712 engineering-unit conversion is implemented by
+ * ACS711 engineering-unit conversion is implemented by
  * driver_interface/current_sensor. This ADC driver remains responsible only
  * for raw counts and ADC pin voltage.
  *

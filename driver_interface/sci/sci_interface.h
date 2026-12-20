@@ -8,7 +8,8 @@
 
 /*
  * F28335 SCI-A/B/C, 8N1, FIFO. Pin mux is in gpio_interface.
- * Each port has a static TX/RX ring. RX ISR pushes RX. sci_write() pops TX.
+ * Each port has a static TX/RX ring. RX ISR pushes RX; TX FIFO interrupts
+ * drain queued bytes asynchronously.
  *
  * Schematic (drive.md):
  *   SCI_A  GPIO35/36  SCITXDA/SCIRXDA  mux 1  DSP_UART_1
@@ -40,21 +41,27 @@ typedef enum
 #define SCI_C_PIN_RX                PIN_DSP_RX3
 #define SCI_C_PIN_MUX               1U
 
-#define SCI_BAUD_HZ                 115200UL
+/* Configure each SCI port's baud rate independently. */
 #define SCI_LSPCLK_HZ               ((SYSCLK_MHZ * 1000000UL) / 4UL)
-#define SCI_BAUD_DIV                ((SCI_LSPCLK_HZ + (SCI_BAUD_HZ * 4UL)) / (SCI_BAUD_HZ * 8UL))
-#define SCI_BRR                     (SCI_BAUD_DIV - 1UL)
-#define SCI_BRR_HIGH                ((SCI_BRR >> 8) & 0xFFU)
-#define SCI_BRR_LOW                 (SCI_BRR & 0xFFU)
+#define SCI_A_BAUD_HZ               115200UL
+#define SCI_B_BAUD_HZ               115200UL
+#define SCI_C_BAUD_HZ               115200UL
 
-#if (SCI_BAUD_HZ == 0UL)
-#error "SCI_BAUD_HZ must be > 0."
+#define SCI_A_BAUD_DIV              ((SCI_LSPCLK_HZ + (SCI_A_BAUD_HZ * 4UL)) / (SCI_A_BAUD_HZ * 8UL))
+#define SCI_B_BAUD_DIV              ((SCI_LSPCLK_HZ + (SCI_B_BAUD_HZ * 4UL)) / (SCI_B_BAUD_HZ * 8UL))
+#define SCI_C_BAUD_DIV              ((SCI_LSPCLK_HZ + (SCI_C_BAUD_HZ * 4UL)) / (SCI_C_BAUD_HZ * 8UL))
+#define SCI_A_BRR                   (SCI_A_BAUD_DIV - 1UL)
+#define SCI_B_BRR                   (SCI_B_BAUD_DIV - 1UL)
+#define SCI_C_BRR                   (SCI_C_BAUD_DIV - 1UL)
+
+#if (SCI_A_BAUD_HZ == 0UL) || (SCI_B_BAUD_HZ == 0UL) || (SCI_C_BAUD_HZ == 0UL)
+#error "SCI baud rates must be > 0."
 #endif
-#if (SCI_BAUD_DIV < 1UL)
-#error "SCI_BAUD_HZ too high for LSPCLK."
+#if (SCI_A_BAUD_DIV < 1UL) || (SCI_B_BAUD_DIV < 1UL) || (SCI_C_BAUD_DIV < 1UL)
+#error "SCI baud rate too high for LSPCLK."
 #endif
-#if (SCI_BAUD_DIV > 65536UL)
-#error "SCI_BAUD_HZ too low for 16-bit BRR."
+#if (SCI_A_BAUD_DIV > 65536UL) || (SCI_B_BAUD_DIV > 65536UL) || (SCI_C_BAUD_DIV > 65536UL)
+#error "SCI baud rate too low for 16-bit BRR."
 #endif
 
 typedef enum
@@ -68,19 +75,19 @@ typedef struct
     uint16_t data;
 } sci_msg_t;
 
-#define SCI_QUEUE_LEN               40U
+#define SCI_QUEUE_LEN               150U
+#define SCI_TX_QUEUE_CAPACITY       (SCI_QUEUE_LEN - 1U)
 
 void sci_init(void);
+/* Queue bytes for asynchronous TX; returns 1 if accepted, otherwise 0. */
 uint16_t sci_tx(sci_module_t mod, const sci_msg_t *msg);
-/* Queue a complete byte frame atomically; returns 1 only if all bytes fit. */
+/* Queue a complete byte frame atomically; no bytes are queued if it will not fit. */
 uint16_t sci_tx_bytes(sci_module_t mod, const uint16_t *data, uint16_t n);
 uint16_t sci_rx(sci_module_t mod, sci_msg_t *msg);
-
-/*
- * Idle-loop TX: one step per call.
- * CHECK_QUEUE pops into sci_write_held. The next call is FIND_FIFO
- * and retries until the TX FIFO has room, then returns to CHECK_QUEUE.
- */
-void sci_write(sci_module_t mod);
+uint16_t sci_tx_queue_level(sci_module_t mod);
+uint16_t sci_tx_queue_high_water(sci_module_t mod);
+uint32_t sci_tx_queue_rejections(sci_module_t mod);
+/* RX error recovery resets the TX FIFO; this counts those recovery events. */
+uint32_t sci_tx_recovery_count(sci_module_t mod);
 
 #endif /* SCI_INTERFACE_H */

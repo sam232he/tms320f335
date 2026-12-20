@@ -19,6 +19,7 @@ static uint32_t sci_test_last_tick = 0UL;   /* COFF: .ebss is not zeroed */
 volatile uint16_t sci_a_test_data[4];
 volatile uint16_t sci_b_test_data[4];
 volatile uint16_t sci_c_test_data[4];
+volatile uint16_t sci_test_tx_drop_count[SCI_COUNT];
 
 static sci_test_ch_t sci_test_ch[SCI_COUNT] =
 {
@@ -26,6 +27,23 @@ static sci_test_ch_t sci_test_ch[SCI_COUNT] =
     { SCI_B, sci_b_test_data, 0U },
     { SCI_C, sci_c_test_data, 0U }
 };
+
+void sci_test_initialize(void)
+{
+    uint16_t i;
+    uint16_t j;
+
+    sci_test_last_tick = timer_tick();
+    for (i = 0U; i < SCI_COUNT; i++)
+    {
+        sci_test_ch[i].tx = 0U;
+        sci_test_tx_drop_count[i] = 0U;
+        for (j = 0U; j < 4U; j++)
+        {
+            sci_test_ch[i].data[j] = 0U;
+        }
+    }
+}
 
 static void sci_test_rx(sci_test_ch_t *ch)
 {
@@ -41,7 +59,10 @@ static void sci_test_rx(sci_test_ch_t *ch)
     {
         ch->data[SCI_OBS_RX] = msg.data;
         ch->data[SCI_OBS_RX_N]++;
-        (void)sci_tx(ch->mod, &msg);
+        if (sci_tx(ch->mod, &msg) == 0U)
+        {
+            sci_test_tx_drop_count[(uint16_t)ch->mod]++;
+        }
     }
 }
 
@@ -68,14 +89,16 @@ void sci_test(void)
                 continue;
             }
             msg.data = sci_test_ch[i].tx;
-            (void)sci_tx(sci_test_ch[i].mod, &msg);
-            sci_test_ch[i].data[SCI_OBS_TX] = sci_test_ch[i].tx;
-            sci_test_ch[i].data[SCI_OBS_TX_N]++;
+            if (sci_tx(sci_test_ch[i].mod, &msg) != 0U)
+            {
+                sci_test_ch[i].data[SCI_OBS_TX] = sci_test_ch[i].tx;
+                sci_test_ch[i].data[SCI_OBS_TX_N]++;
+            }
+            else
+            {
+                sci_test_tx_drop_count[(uint16_t)sci_test_ch[i].mod]++;
+            }
             sci_test_ch[i].tx = (uint16_t)((sci_test_ch[i].tx + 1U) & 0xFFU);
         }
     }
-
-    sci_write(SCI_A);
-    /* SCI-B is serviced by the control-loop command receiver. */
-    sci_write(SCI_C);
 }

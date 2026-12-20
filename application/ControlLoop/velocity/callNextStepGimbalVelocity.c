@@ -73,10 +73,10 @@ void callNextStepGimbalVelocity(const struct0_T *ObservationStruct,
     if (eps < Obj.Init.MinJeq) {
       eps = Obj.Init.MinJeq;
     }
-    Obj.b0Prev[0] = Obj.Init.InnerMotorKt * Obj.Init.Vdc /
-                    (100.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
-    Obj.b0Prev[1] = Obj.Init.OuterMotorKt * Obj.Init.Vdc /
-                    (100.0 * Obj.Init.OuterMotorR) * a_tmp / eps;
+    Obj.b0Prev[0] =0.05* Obj.Init.InnerMotorKt * Obj.Init.Vdc /
+                    (1.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
+    Obj.b0Prev[1] =0.2* Obj.Init.OuterMotorKt * Obj.Init.Vdc /
+                    (1.0 * Obj.Init.OuterMotorR) / eps;
   } else if (ResetFlag) {
     Obj.Init = *InitStruct;
     Obj.z1[0] = InitStruct->AverageGyroVec[1] * 3.1415926535897931 / 180.0;
@@ -94,10 +94,10 @@ void callNextStepGimbalVelocity(const struct0_T *ObservationStruct,
     if (eps < Obj.Init.MinJeq) {
       eps = Obj.Init.MinJeq;
     }
-    Obj.b0Prev[0] = Obj.Init.InnerMotorKt * Obj.Init.Vdc /
-                    (100.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
-    Obj.b0Prev[1] = Obj.Init.OuterMotorKt * Obj.Init.Vdc /
-                    (100.0 * Obj.Init.OuterMotorR) * a_tmp / eps;
+    Obj.b0Prev[0] = 0.05* Obj.Init.InnerMotorKt * Obj.Init.Vdc /
+                    (1.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
+    Obj.b0Prev[1] = 0.2* Obj.Init.OuterMotorKt * Obj.Init.Vdc /
+                    (1.0 * Obj.Init.OuterMotorR) / eps;
     Obj.GlobalOut.ActuationOut[0] = 0.0;
     Obj.GlobalOut.ActuationOut[1] = 0.0;
   } else {
@@ -110,16 +110,16 @@ void callNextStepGimbalVelocity(const struct0_T *ObservationStruct,
     if (eps < Obj.Init.MinJeq) {
       eps = Obj.Init.MinJeq;
     }
-    b0_idx_0 = Obj.Init.InnerMotorKt * Obj.Init.Vdc /
-               (100.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
-    b0_idx_1 = Obj.Init.OuterMotorKt * Obj.Init.Vdc /
-               (100.0 * Obj.Init.OuterMotorR) * a_tmp / eps;
+    b0_idx_0 =0.05* Obj.Init.InnerMotorKt * Obj.Init.Vdc /
+               (1.0 * Obj.Init.InnerMotorR) / Obj.Init.Ae;
+    b0_idx_1 =0.2* Obj.Init.OuterMotorKt * Obj.Init.Vdc /
+               (1.0 * Obj.Init.OuterMotorR) / eps;
     wc = 4.0 / Obj.Init.Rate.Tsettle;
     eps = exp(-(Obj.Init.Rate.kob * wc) * Obj.Init.dT);
     c = eps * eps;
     L2 = (1.0 - eps) * (1.0 - eps) / Obj.Init.dT;
     eps = Obj.z1[0] + Obj.Init.dT * (Obj.z2[0] + Obj.b0Prev[0] * Obj.uPrev[0]);
-    e = ObservationStruct->GyroVec[1] * 3.1415926535897931 / 180.0 - eps;
+    e = (ObservationStruct->GyroVec[1]) * 3.1415926535897931 / 180.0 - eps;
     a_tmp = eps + (1.0 - c) * e;
     Obj.z1[0] = a_tmp;
     eps = Obj.z2[0] + L2 * e;
@@ -136,7 +136,7 @@ void callNextStepGimbalVelocity(const struct0_T *ObservationStruct,
     Obj.uPrev[0] = a_tmp;
     Obj.b0Prev[0] = b0_idx_0;
     eps = Obj.z1[1] + Obj.Init.dT * (Obj.z2[1] + Obj.b0Prev[1] * Obj.uPrev[1]);
-    e = ObservationStruct->GyroVec[2] * 3.1415926535897931 / 180.0 - eps;
+    e = (ObservationStruct->GyroVec[2]) * 3.1415926535897931 / 180.0 - eps;
     a_tmp = eps + (1.0 - c) * e;
     Obj.z1[1] = a_tmp;
     eps = Obj.z2[1] + L2 * e;

@@ -2,21 +2,15 @@
 #define CURRENT_SENSOR_INTERFACE_H
 
 /*
- * ACS712 current sensors connected to the board ADC inputs.
- *
- * The driver exposes only the scaled current value. Adjust the two ACS712
- * constants below to match the installed sensor variant and any analog
- * conditioning on the board.
- *
- * Default: ACS712-05B sensitivity (185 mV/A), with an ADC-compatible 0..3 V
- * signal whose zero-current output is centered at 1.5 V. The board ADC driver
- * reports a 0..3 V, 12-bit input range. If the installed part is ACS712-20A
- * or ACS712-30A, change ACS712_SENSITIVITY_V_PER_A accordingly.
+ * ACS711ELCTR-12AB-T sensors are powered from 3.3 V and connected directly
+ * to the 0..3 V F28335 ADC inputs. These are nominal datasheet values;
+ * per-sensor zero-current calibration can improve accuracy.
  */
-#define ACS712_ADC_VREF_V              3.0F
-#define ACS712_ADC_COUNTS              4096.0F
-#define ACS712_ZERO_CURRENT_V          1.5F
-#define ACS712_SENSITIVITY_V_PER_A     0.185F
+#define CURRENT_SENSOR_ADC_VREF_V             3.0F
+#define CURRENT_SENSOR_ADC_COUNTS             4096.0F
+#define CURRENT_SENSOR_ZERO_CURRENT_V         1.65F
+#define CURRENT_SENSOR_SENSITIVITY_V_PER_A    0.110F
+#define CURRENT_SENSOR_MILLIAMPS_PER_AMP      1000.0F
 
 typedef enum
 {
@@ -24,7 +18,7 @@ typedef enum
     CURRENT_SENSOR_2 = 1U  /* ADCINB0 / B0, fault GPIO30 */
 } current_sensor_t;
 
-/* Read the selected ACS712 and return the scaled current in amperes. */
-float current_sensor_read_amps(current_sensor_t sensor);
+/* Return the selected sensor's absolute current magnitude in milliamps. */
+uint16_t current_sensor_read_milliamps(current_sensor_t sensor);
 
 #endif /* CURRENT_SENSOR_INTERFACE_H */

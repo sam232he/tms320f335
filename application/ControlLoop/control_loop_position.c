@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "control_loop.h"
+#include "../telemetry/telemetry.h"
 #include "position/callNextStepGimbalPosition.h"
 #include "position/callNextStepGimbalPosition_terminate.h"
 
@@ -67,4 +68,8 @@ void control_loop_position_step(const control_loop_observation_t *observation,
                                (bool)(reset != 0U), &generated_output);
     actuator[0] = generated_output.ActuationOut[0];
     actuator[1] = generated_output.ActuationOut[1];
+    telemetry_capture_actuation_command(actuator);
+    telemetry_capture_position_references(generated_observation.PosRef,
+                                          generated_observation.PosRefDot);
+    telemetry_capture_reset_flag((reset != 0U) ? 1U : 0U);
 }

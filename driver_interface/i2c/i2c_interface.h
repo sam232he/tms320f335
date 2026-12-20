@@ -30,7 +30,7 @@
  *
  * i2c_tx() queues a transaction. I2C_TX writes data[]. I2C_RX reads
  * n bytes; the result is popped later with i2c_rx().
- * i2c_write() is the idle-loop pump (same role as sci_write).
+ * i2c_write() is serviced by the foreground idle loop.
  */
 
 typedef enum

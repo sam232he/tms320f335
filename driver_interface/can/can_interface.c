@@ -24,18 +24,18 @@ static uint16_t can_q_push(can_module_t mod, can_dir_t dir, const can_msg_t *msg
 
     if ((msg == 0) || ((mod != CAN_A) && (mod != CAN_B)))
     {
-        return 0U;
+        return (0U);
     }
     if ((dir != CAN_TX) && (dir != CAN_RX))
     {
-        return 0U;
+        return (0U);
     }
 
     m = (uint16_t)mod;
     d = (uint16_t)dir;
     if (can_q_n[m][d] >= CAN_QUEUE_LEN)
     {
-        return 0U;
+        return (0U);
     }
 
     can_q_buf[m][d][can_q_head[m][d]] = *msg;
@@ -45,7 +45,7 @@ static uint16_t can_q_push(can_module_t mod, can_dir_t dir, const can_msg_t *msg
         can_q_head[m][d] = 0U;
     }
     can_q_n[m][d]++;
-    return 1U;
+    return (1U);
 }
 
 static uint16_t can_q_pop(can_module_t mod, can_dir_t dir, can_msg_t *msg)
@@ -57,11 +57,11 @@ static uint16_t can_q_pop(can_module_t mod, can_dir_t dir, can_msg_t *msg)
 
     if ((msg == 0) || ((mod != CAN_A) && (mod != CAN_B)))
     {
-        return 0U;
+        return (0U);
     }
     if ((dir != CAN_TX) && (dir != CAN_RX))
     {
-        return 0U;
+        return (0U);
     }
 
     m = (uint16_t)mod;
@@ -93,44 +93,44 @@ static uint16_t can_q_pop(can_module_t mod, can_dir_t dir, can_msg_t *msg)
     {
         EINT;
     }
-    return ok;
+    return (ok);
 }
 
 uint16_t can_tx(can_module_t mod, const can_msg_t *msg)
 {
-    return can_q_push(mod, CAN_TX, msg);
+    return (can_q_push(mod, CAN_TX, msg));
 }
 
 uint16_t can_rx(can_module_t mod, can_msg_t *msg)
 {
-    return can_q_pop(mod, CAN_RX, msg);
+    return (can_q_pop(mod, CAN_RX, msg));
 }
 
 static volatile struct ECAN_REGS *can_regs(can_module_t mod)
 {
     if (mod == CAN_B)
     {
-        return &ECanbRegs;
+        return (&ECanbRegs);
     }
-    return &ECanaRegs;
+    return (&ECanaRegs);
 }
 
 static volatile struct ECAN_MBOXES *can_mboxes(can_module_t mod)
 {
     if (mod == CAN_B)
     {
-        return &ECanbMboxes;
+        return (&ECanbMboxes);
     }
-    return &ECanaMboxes;
+    return (&ECanaMboxes);
 }
 
 static volatile struct LAM_REGS *can_lams(can_module_t mod)
 {
     if (mod == CAN_B)
     {
-        return &ECanbLAMRegs;
+        return (&ECanbLAMRegs);
     }
-    return &ECanaLAMRegs;
+    return (&ECanaLAMRegs);
 }
 
 /*
@@ -371,7 +371,7 @@ static uint32_t can_pack_msgid(const can_msg_t *msg)
     {
         msgid = (msg->id & 0x7FFUL) << 18;
     }
-    return msgid;
+    return (msgid);
 }
 
 static uint16_t can_tx_mbox_free(can_module_t mod, uint16_t mailbox)
@@ -386,7 +386,7 @@ static uint16_t can_tx_mbox_free(can_module_t mod, uint16_t mailbox)
     shadow.CANTRS.all = regs->CANTRS.all;
     if ((shadow.CANTRS.all & mask) != 0UL)
     {
-        return 0U;
+        return (0U);
     }
 
     shadow.CANTA.all = regs->CANTA.all;
@@ -395,7 +395,7 @@ static uint16_t can_tx_mbox_free(can_module_t mod, uint16_t mailbox)
         shadow.CANTA.all = mask;
         regs->CANTA.all = shadow.CANTA.all;
     }
-    return 1U;
+    return (1U);
 }
 
 static void can_tx_mbox_load(can_module_t mod, uint16_t mailbox, const can_msg_t *msg)
@@ -443,10 +443,10 @@ static uint16_t can_write_try_mbox(can_module_t mod, uint16_t m)
         if (can_tx_mbox_free(mod, i) != 0U)
         {
             can_tx_mbox_load(mod, i, &can_write_held[m]);
-            return 1U;
+            return (1U);
         }
     }
-    return 0U;
+    return (0U);
 }
 
 /*

@@ -7,26 +7,17 @@ void drive_init(void)
     gpio_write(PIN_RST_AB, 0U);
 }
 
-uint16_t drive_enable(uint16_t motor)
+uint16_t drive_enable(void)
 {
-    if (motor != DRIVE_1)
-    {
-        return 0U;
-    }
 
     gpio_write(PIN_RST_AB, 1U);
-    return 1U;
+    return (1U);
 }
 
-uint16_t drive_disable(uint16_t motor)
+void drive_disable(void)
 {
-    if (motor != DRIVE_1)
-    {
-        return 0U;
-    }
 
     gpio_write(PIN_RST_AB, 0U);
-    return 1U;
 }
 
 /*
@@ -48,10 +39,10 @@ void drive_set_duty(uint16_t motor, uint16_t duty)
 
 uint16_t drive_fault(void)
 {
-    return (gpio_read(PIN_FAULT) == 0U) ? 1U : 0U;
+    return ((gpio_read(PIN_FAULT) == 0U) ? 1U : 0U);
 }
 
 uint16_t drive_otw(void)
 {
-    return (gpio_read(PIN_OTW) == 0U) ? 1U : 0U;
+    return ((gpio_read(PIN_OTW) == 0U) ? 1U : 0U);
 }

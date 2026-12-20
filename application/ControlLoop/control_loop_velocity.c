@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "control_loop.h"
+#include "../telemetry/telemetry.h"
 #include "velocity/callNextStepGimbalVelocity.h"
 
 static void velocity_observation(const control_loop_observation_t *in,
@@ -66,4 +67,8 @@ void control_loop_velocity_step(const control_loop_observation_t *observation,
                                (bool)(reset != 0U), &generated_output);
     actuator[0] = generated_output.ActuationOut[0];
     actuator[1] = generated_output.ActuationOut[1];
+    telemetry_capture_actuation_command(actuator);
+    telemetry_capture_velocity_references(generated_observation.OmegaRef,
+                                          generated_observation.OmegaDotRef);
+    telemetry_capture_reset_flag((reset != 0U) ? 1U : 0U);
 }

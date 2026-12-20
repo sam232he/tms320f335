@@ -34,7 +34,7 @@ static uint16_t pwm_cmpa_from_duty(uint16_t duty, uint16_t tbprd)
     }
 
     /* Up-down, CAU=SET / CAD=CLEAR: high time is (TBPRD - CMPA) / TBPRD. */
-    return (uint16_t)(((uint32_t)tbprd * (uint32_t)(100U - duty)) / 100UL);
+    return ((uint16_t)(((uint32_t)tbprd * (uint32_t)(100U - duty)) / 100UL));
 }
 
 typedef struct
@@ -65,13 +65,13 @@ static volatile struct EPWM_REGS *pwm_regs(pwm_module_t mod)
 {
     switch (mod)
     {
-        case PWM_1: return &EPwm1Regs;
-        case PWM_2: return &EPwm2Regs;
-        case PWM_3: return &EPwm3Regs;
-        case PWM_4: return &EPwm4Regs;
-        case PWM_5: return &EPwm5Regs;
-        case PWM_6: return &EPwm6Regs;
-        default:    return 0;
+        case PWM_1: return (&EPwm1Regs);
+        case PWM_2: return (&EPwm2Regs);
+        case PWM_3: return (&EPwm3Regs);
+        case PWM_4: return (&EPwm4Regs);
+        case PWM_5: return (&EPwm5Regs);
+        case PWM_6: return (&EPwm6Regs);
+        default:    return (0);
     }
 }
 

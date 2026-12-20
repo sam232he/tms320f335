@@ -21,7 +21,7 @@ static uint16_t adc_n_slots(void)
     {
         n = ADC_SLOT_MAX;
     }
-    return n;
+    return (n);
 }
 
 static void adc_write_conv(uint16_t index, uint16_t ch)
@@ -121,10 +121,10 @@ uint16_t adc_read(adc_ch_t ch)
     {
         if (adc_slot_ch[i] == ch)
         {
-            return adc_result[i];
+            return (adc_result[i]);
         }
     }
-    return 0U;
+    return (0U);
 }
 
 float adc_pin_voltage(uint16_t adc_code)
@@ -141,5 +141,5 @@ float adc_pin_voltage(uint16_t adc_code)
     {
         adc_code = 4095U;
     }
-    return ((float)adc_code * 3.0f) / 4096.0f;
+    return (((float)adc_code * 3.0f) / 4096.0f);
 }
